@@ -1,0 +1,454 @@
+/* ================================================================
+   QUIZ APP — style.css
+   All styles for the Quiz App, organized from global → specific.
+ 
+   TABLE OF CONTENTS:
+   1. CSS Reset & Global Variables
+   2. Page Wrapper (centering layout)
+   3. Quiz Card (main container)
+   4. Card Header (counter + badge)
+   5. Progress Bar
+   6. Question Text
+   7. Option Buttons (default, hover, correct, incorrect states)
+   8. Card Footer (feedback + next button)
+   9. Score View (results screen)
+   10. Responsive Design (mobile)
+   ================================================================ */
+ 
+ 
+/* ----------------------------------------------------------------
+   1. CSS RESET & GLOBAL VARIABLES
+   - Box-sizing: border makes padding/border not add to total width
+   - CSS variables (--var-name) let us reuse colors and values
+     consistently throughout the file
+   ---------------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box; /* padding & border are included in width */
+  margin: 0;
+  padding: 0;
+}
+ 
+/* Define reusable design tokens as CSS Custom Properties (variables) */
+:root {
+  --clr-bg:           #f0f2f8;      /* light grey-blue page background */
+  --clr-card:         #ffffff;      /* white card surface */
+  --clr-primary:      #5b5fcf;      /* main purple-blue accent */
+  --clr-primary-lt:   #eeeeff;      /* light tint for selected state */
+  --clr-correct:      #2e7d32;      /* dark green for correct answer */
+  --clr-correct-bg:   #e8f5e9;      /* light green background */
+  --clr-incorrect:    #c62828;      /* dark red for wrong answer */
+  --clr-incorrect-bg: #ffebee;      /* light red background */
+  --clr-text:         #1a1a2e;      /* near-black for main text */
+  --clr-muted:        #6b7280;      /* grey for secondary text */
+  --clr-border:       #e5e7eb;      /* light grey for borders */
+  --radius-sm:        8px;          /* small corners (badges, buttons) */
+  --radius-md:        12px;         /* medium corners (options) */
+  --radius-lg:        20px;         /* large corners (card) */
+  --shadow-card:      0 8px 32px rgba(91, 95, 207, 0.12); /* soft card shadow */
+  --transition:       0.18s ease;   /* reusable transition speed */
+}
+ 
+/* Base body styles */
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--clr-bg);
+  color: var(--clr-text);
+  line-height: 1.6;
+  min-height: 100vh; /* fill full viewport height */
+}
+ 
+ 
+/* ----------------------------------------------------------------
+   2. PAGE WRAPPER
+   Uses flexbox to perfectly center the quiz card
+   both horizontally and vertically on the screen.
+   ---------------------------------------------------------------- */
+.page-wrapper {
+  display: flex;
+  justify-content: center;  /* horizontal center */
+  align-items: flex-start;  /* align to top (not middle) for tall content */
+  min-height: 100vh;        /* full screen height */
+  padding: 2.5rem 1rem;     /* breathing room on mobile */
+}
+ 
+ 
+/* ----------------------------------------------------------------
+   3. QUIZ CARD
+   The main white container. Uses box-shadow for elevation.
+   max-width keeps it readable on wide screens.
+   ---------------------------------------------------------------- */
+.quiz-card {
+  background-color: var(--clr-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 2rem 2rem 1.75rem; /* top/sides/bottom */
+  width: 100%;
+  max-width: 560px;           /* cap width so it doesn't stretch too wide */
+}
+ 
+ 
+/* ----------------------------------------------------------------
+   4. CARD HEADER
+   Sits at the top of the quiz card.
+   Contains: question counter (left) + category badge (right).
+   Uses flexbox to push them to opposite ends.
+   ---------------------------------------------------------------- */
+.card-header {
+  display: flex;
+  justify-content: space-between; /* counter on left, badge on right */
+  align-items: center;
+  margin-bottom: 1rem;
+}
+ 
+/* "Question X of Y" text */
+.question-counter {
+  font-size: 13px;
+  color: var(--clr-muted);
+  font-weight: 500;
+}
+ 
+/* Topic label pill (e.g. "Science", "History") */
+.category-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;       /* ALL CAPS for the badge */
+  background: var(--clr-primary-lt);
+  color: var(--clr-primary);
+  padding: 3px 10px;
+  border-radius: 99px;             /* fully rounded pill shape */
+}
+ 
+ 
+/* ----------------------------------------------------------------
+   5. PROGRESS BAR
+   A thin track at the top of the question area.
+   The inner .progress-fill width is controlled by JavaScript:
+     progressFill.style.width = `${percentage}%`
+   ---------------------------------------------------------------- */
+.progress-bar {
+  width: 100%;
+  height: 5px;
+  background-color: var(--clr-border); /* empty track color */
+  border-radius: 99px;
+  margin-bottom: 1.75rem;
+  overflow: hidden; /* clip the fill inside the rounded track */
+}
+ 
+/* The colored portion that grows as quiz progresses */
+.progress-fill {
+  height: 100%;
+  background-color: var(--clr-primary);
+  border-radius: 99px;
+  /* Smooth animation when width changes via JavaScript */
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 10%; /* initial width set by JS on first load */
+}
+ 
+ 
+/* ----------------------------------------------------------------
+   6. QUESTION TEXT
+   The main question displayed to the user.
+   ---------------------------------------------------------------- */
+.question-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--clr-text);
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+ 
+ 
+/* ----------------------------------------------------------------
+   7. OPTION BUTTONS
+   Each answer is a <button> element created dynamically by JS.
+   States:
+     default  → white bg, grey border
+     :hover   → light grey bg (while not yet answered)
+     .selected → purple tint (immediately on click, before reveal)
+     .correct  → green bg (after answering)
+     .incorrect → red bg (wrong choice)
+     :disabled  → no hover effect (after answering)
+   ---------------------------------------------------------------- */
+ 
+/* Container that stacks the 4 option buttons vertically */
+.options-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;                 /* space between buttons */
+  margin-bottom: 1.5rem;
+}
+ 
+/* Base option button style */
+.option-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;                 /* space between letter circle and text */
+  background: var(--clr-card);
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: 13px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--clr-text);
+  text-align: left;
+  cursor: pointer;           /* hand cursor on hover */
+  width: 100%;
+  transition:
+    background var(--transition),
+    border-color var(--transition),
+    color var(--transition),
+    transform var(--transition);
+}
+ 
+/* Hover state — only when button is NOT disabled */
+.option-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+  transform: translateX(2px); /* subtle slide-right effect */
+}
+ 
+/* The A / B / C / D letter circle */
+.option-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;           /* prevent squishing on small screens */
+  border-radius: 50%;        /* makes it a circle */
+  background: var(--clr-bg);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--clr-muted);
+}
+ 
+/* CORRECT state — applied by JS when user picks right answer */
+.option-btn.correct {
+  background: var(--clr-correct-bg);
+  border-color: var(--clr-correct);
+  color: var(--clr-correct);
+}
+/* Change the letter circle color too */
+.option-btn.correct .option-letter {
+  background: var(--clr-correct);
+  color: white;
+}
+ 
+/* INCORRECT state — applied by JS to the wrong choice user clicked */
+.option-btn.incorrect {
+  background: var(--clr-incorrect-bg);
+  border-color: var(--clr-incorrect);
+  color: var(--clr-incorrect);
+}
+.option-btn.incorrect .option-letter {
+  background: var(--clr-incorrect);
+  color: white;
+}
+ 
+/* DISABLED state — once user answers, all buttons lock */
+.option-btn:disabled {
+  cursor: default;   /* revert to arrow cursor */
+  transform: none;   /* no hover slide effect */
+}
+ 
+ 
+/* ----------------------------------------------------------------
+   8. CARD FOOTER
+   Row at the bottom of the quiz card.
+   Left: feedback text ("Correct!" or "Wrong!")
+   Right: "Next →" button
+   ---------------------------------------------------------------- */
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 40px; /* prevent layout jump when feedback appears */
+}
+ 
+/* Feedback message (correct / incorrect) */
+.feedback-text {
+  font-size: 13px;
+  font-weight: 600;
+}
+/* Green when correct */
+.feedback-text.correct {
+  color: var(--clr-correct);
+}
+/* Red when incorrect */
+.feedback-text.incorrect {
+  color: var(--clr-incorrect);
+}
+ 
+/* "Next →" button */
+.btn-next {
+  background: var(--clr-primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity var(--transition), transform var(--transition);
+}
+.btn-next:hover:not(:disabled) {
+  opacity: 0.88;
+  transform: translateY(-1px); /* subtle lift on hover */
+}
+/* Dimmed when disabled (no answer selected yet) */
+.btn-next:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+}
+ 
+ 
+/* ----------------------------------------------------------------
+   9. SCORE VIEW (RESULTS SCREEN)
+   Centered layout shown after all questions are answered.
+   Contains: score circle, title, subtitle, breakdown grid, restart button.
+   ---------------------------------------------------------------- */
+ 
+/* Center all score content */
+#score-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.5rem 0;
+}
+ 
+/* Circular score display (e.g. "7/10") */
+.score-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;          /* makes it a perfect circle */
+  border: 5px solid var(--clr-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+ 
+/* The "7/10" number inside the circle */
+.score-number {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--clr-text);
+  line-height: 1.1;
+}
+ 
+/* The small "score" label below the number */
+.score-label-small {
+  font-size: 11px;
+  color: var(--clr-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+ 
+/* "Great job!" / "Keep practicing!" headline */
+.score-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--clr-text);
+  margin-bottom: 0.4rem;
+}
+ 
+/* Percentage + encouragement message */
+.score-subtitle {
+  font-size: 14px;
+  color: var(--clr-muted);
+  margin-bottom: 1.5rem;
+  max-width: 320px;
+}
+ 
+/* 2-column grid for Correct / Incorrect count boxes */
+.score-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* two equal columns */
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+ 
+/* Individual stat box */
+.breakdown-box {
+  background: #f9fafb;
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+ 
+/* Large number inside each stat box */
+.breakdown-value {
+  font-size: 28px;
+  font-weight: 700;
+}
+/* Green for correct count */
+.correct-val  { color: var(--clr-correct); }
+/* Red for incorrect count */
+.incorrect-val { color: var(--clr-incorrect); }
+ 
+/* Label below the number ("Correct" / "Incorrect") */
+.breakdown-label {
+  font-size: 12px;
+  color: var(--clr-muted);
+  font-weight: 500;
+}
+ 
+/* Restart button — full-width, same color as Next */
+.btn-restart {
+  width: 100%;
+  background: var(--clr-primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity var(--transition), transform var(--transition);
+}
+.btn-restart:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+ 
+ 
+/* ----------------------------------------------------------------
+   10. RESPONSIVE DESIGN
+   Adjustments for small screens (phones < 480px)
+   ---------------------------------------------------------------- */
+@media (max-width: 480px) {
+ 
+  /* Less padding on mobile */
+  .quiz-card {
+    padding: 1.5rem 1.25rem;
+  }
+ 
+  /* Slightly smaller question font */
+  .question-text {
+    font-size: 16px;
+  }
+ 
+  /* Slightly smaller option text */
+  .option-btn {
+    font-size: 13px;
+    padding: 11px 13px;
+  }
+ 
+  /* Smaller score circle on mobile */
+  .score-circle {
+    width: 100px;
+    height: 100px;
+  }
+ 
+  .score-number {
+    font-size: 22px;
+  }
+}

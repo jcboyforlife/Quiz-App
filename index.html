@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+ 
+<!-- ============================================================
+     HEAD SECTION
+     Contains meta info, page title, and a link to the CSS file
+     ============================================================ -->
+<head>
+  <meta charset="UTF-8" />
+  <!-- Makes the layout responsive on mobile devices -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz App</title>
+ 
+  <!-- Link to our external CSS file for all styling -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+ 
+<!-- ============================================================
+     BODY SECTION
+     Contains all visible content on the page
+     ============================================================ -->
+<body>
+ 
+  <!-- 
+    OUTER WRAPPER
+    This div is used by CSS to center everything on the screen 
+    using flexbox (see .page-wrapper in style.css)
+  -->
+  <div class="page-wrapper">
+ 
+    <!-- 
+      QUIZ CARD
+      The main white card container that holds the entire quiz.
+      It switches between two "views" using JavaScript:
+        1. #quiz-view   → the question + options screen
+        2. #score-view  → the final score screen
+    -->
+    <div class="quiz-card" id="quizCard">
+ 
+ 
+      <!-- ======================================================
+           VIEW 1: QUIZ VIEW
+           This section is visible DURING the quiz.
+           JavaScript hides it when the quiz ends.
+           ====================================================== -->
+      <div id="quiz-view">
+ 
+        <!-- CARD HEADER: Question counter + category badge -->
+        <div class="card-header">
+          <!-- Shows "Question X of Y" — updated by JS -->
+          <span class="question-counter" id="questionCounter">Question 1 of 10</span>
+          <!-- Shows the topic/category of the current question — updated by JS -->
+          <span class="category-badge" id="categoryBadge">General</span>
+        </div>
+ 
+        <!-- PROGRESS BAR
+             A thin bar at the top of the card that fills up
+             as the user progresses through the quiz.
+             The inner div's width is set by JavaScript. -->
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+ 
+        <!-- QUESTION TEXT
+             The actual question is injected here by JavaScript -->
+        <p class="question-text" id="questionText">Loading question...</p>
+ 
+        <!-- OPTIONS CONTAINER
+             JavaScript dynamically creates 4 <button> elements
+             inside this div — one for each answer option -->
+        <div class="options-container" id="optionsContainer">
+          <!-- Buttons are generated here by JavaScript -->
+        </div>
+ 
+        <!-- CARD FOOTER: Feedback message + Next button -->
+        <div class="card-footer">
+ 
+          <!-- FEEDBACK TEXT
+               After the user selects an answer, this shows
+               "Correct!" in green or "Wrong!" in red -->
+          <span class="feedback-text" id="feedbackText"></span>
+ 
+          <!-- NEXT BUTTON
+               Disabled by default — JavaScript enables it
+               only after the user selects an answer -->
+          <button class="btn-next" id="nextBtn" disabled>
+            Next &rarr;
+          </button>
+ 
+        </div>
+      </div>
+      <!-- END #quiz-view -->
+ 
+ 
+      <!-- ======================================================
+           VIEW 2: SCORE VIEW
+           This section is HIDDEN initially (display:none in CSS).
+           JavaScript makes it visible when the quiz is complete.
+           ====================================================== -->
+      <div id="score-view" style="display: none;">
+ 
+        <!-- SCORE CIRCLE
+             A circular element showing the user's score (e.g. 7/10)
+             Styled with border-radius: 50% in CSS -->
+        <div class="score-circle">
+          <span class="score-number" id="scoreNumber">0/10</span>
+          <span class="score-label-small">score</span>
+        </div>
+ 
+        <!-- DYNAMIC TITLE
+             Changes based on performance:
+             "Perfect score!" / "Great job!" / "Keep practicing!" etc. -->
+        <h2 class="score-title" id="scoreTitle">Quiz Complete!</h2>
+ 
+        <!-- DYNAMIC SUBTITLE
+             Shows percentage and an encouraging message -->
+        <p class="score-subtitle" id="scoreSubtitle"></p>
+ 
+        <!-- SCORE BREAKDOWN GRID
+             Two metric boxes: Correct count and Incorrect count -->
+        <div class="score-breakdown">
+ 
+          <div class="breakdown-box">
+            <!-- Correct count is injected by JavaScript -->
+            <span class="breakdown-value correct-val" id="correctCount">0</span>
+            <span class="breakdown-label">Correct</span>
+          </div>
+ 
+          <div class="breakdown-box">
+            <!-- Incorrect count is injected by JavaScript -->
+            <span class="breakdown-value incorrect-val" id="incorrectCount">0</span>
+            <span class="breakdown-label">Incorrect</span>
+          </div>
+ 
+        </div>
+ 
+        <!-- RESTART BUTTON
+             Clicking this resets all state variables and
+             brings the user back to Question 1 -->
+        <button class="btn-restart" id="restartBtn">
+          &#8635; Restart Quiz
+        </button>
+ 
+      </div>
+      <!-- END #score-view -->
+ 
+ 
+    </div>
+    <!-- END .quiz-card -->
+ 
+  </div>
+  <!-- END .page-wrapper -->
+ 
+ 
+  <!-- ============================================================
+       JAVASCRIPT FILE
+       Placed at the BOTTOM of <body> so the HTML elements
+       above are fully loaded in the DOM before JS runs.
+       ============================================================ -->
+  <script src="script.js"></script>
+ 
+</body>
+</html>
